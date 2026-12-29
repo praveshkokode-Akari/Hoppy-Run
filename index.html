@@ -4,14 +4,14 @@
   Is game ka poora code aur content Akari ka hai.
 -->
 <title>Hoppy Run</title>
-<meta name="hoppy-version" content="v44">
+<meta name="hoppy-version" content="v45">
+<meta name="color-scheme" content="light dark">
 <meta name="color-scheme" content="light dark">
 <meta name="color-scheme" content="light dark">
 <meta name="color-scheme" content="light dark">
 <meta name="color-scheme" content="only light">
 <meta name="color-scheme" content="only light">
 <meta name="color-scheme" content="only light">
-<meta charset="utf-8">
 <meta name="claude:search" content="A cheerful one-tap runner game for children. Pick from 26 animals, each collecting its own favourite food, with Easy, Normal and Hard levels, jump over friendly rocks and hedgehogs, duck under birds, grab magnets and shields, collect treats and stars, buy new pals like a lion, penguin or unicorn, and watch the day turn to sunset and night. Tap to jump, tap again in the air to jump twice. Has an easy mode with extra hearts. Works by touch, mouse or keyboard. Similar to endless runner games.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap">
@@ -271,6 +271,8 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
 .sbtn.ready small { color: var(--carrot-deep); }
 .sbtn .bdg { position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; border-radius: 10px; background: #ff4f6d; color: #fff; font-size: 0.8rem; line-height: 20px; text-align: center; border: 2px solid #fff; display: none; animation: pop 0.9s ease-in-out infinite alternate; }
 .sbtn.ready .bdg { display: block; }
+#shareHome .bdg, #shareHome.ready .bdg { display: none; }
+#shareHome small { color: var(--muted); }
 .bwrap { position: relative; width: 260px; height: 270px; margin: 0 auto; }
 .bwrap canvas { width: 260px; height: 260px; display: block; margin-top: 10px; }
 .bptr { position: absolute; left: 50%; top: 0; margin-left: -14px; width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 26px solid #ff4f6d; filter: drop-shadow(0 2px 0 #fff); z-index: 2; }
@@ -400,6 +402,7 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
   <div class="sidebtns">
     <button class="sbtn" id="spinBtn" type="button" aria-label="Lucky spin"><span class="bdg">!</span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#fff" stroke="#4a3a5a" stroke-width="3"/><path d="M20 20 L20 3 A17 17 0 0 1 35 11.5Z" fill="#ff7a59"/><path d="M20 20 L35 11.5 A17 17 0 0 1 35 28.5Z" fill="#ffd23f"/><path d="M20 20 L35 28.5 A17 17 0 0 1 20 37Z" fill="#43c06b"/><path d="M20 20 L20 37 A17 17 0 0 1 5 28.5Z" fill="#4dc3ff"/><path d="M20 20 L5 28.5 A17 17 0 0 1 5 11.5Z" fill="#b58bff"/><path d="M20 20 L5 11.5 A17 17 0 0 1 20 3Z" fill="#ff8fb1"/><circle cx="20" cy="20" r="17" fill="none" stroke="#4a3a5a" stroke-width="3"/><circle cx="20" cy="20" r="4.5" fill="#fff" stroke="#4a3a5a" stroke-width="2.5"/></svg><small id="spinTxt">Spin</small></button>
     <button class="sbtn" id="chestBtn" type="button" aria-label="Treasure chest"><span class="bdg">!</span><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="17" width="30" height="18" rx="3" fill="#b87333" stroke="#4a3a5a" stroke-width="3"/><path d="M5 20 A15 11 0 0 1 35 20 L35 17 A15 11 0 0 0 5 17Z" fill="#d9904a" stroke="#4a3a5a" stroke-width="3" stroke-linejoin="round"/><rect x="5" y="22" width="30" height="4" fill="#ffd23f" stroke="#4a3a5a" stroke-width="2"/><rect x="16.5" y="19" width="7" height="10" rx="2" fill="#ffd23f" stroke="#4a3a5a" stroke-width="2.5"/></svg><small id="chestTxt">Chest</small></button>
+    <button class="sbtn ready" id="shareHome" type="button" aria-label="Share the game"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="11" cy="20" r="6" fill="#43c06b" stroke="#4a3a5a" stroke-width="3"/><circle cx="29" cy="9" r="6" fill="#4dc3ff" stroke="#4a3a5a" stroke-width="3"/><circle cx="29" cy="31" r="6" fill="#ff8fb1" stroke="#4a3a5a" stroke-width="3"/><path d="M16 17.5 L24 12M16 22.5 L24 28" stroke="#4a3a5a" stroke-width="3" stroke-linecap="round"/></svg><small>Share</small></button>
   </div>
   <div class="scr-in">
     <div class="topbar">
@@ -420,7 +423,7 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
     </div>
     <button class="btn" id="homePlay" type="button">PLAY</button>
     <div class="tgls"><button class="btn soft tgl" data-k="mus" type="button" aria-pressed="true">Music: on</button><button class="btn soft tgl" data-k="sfx" type="button" aria-pressed="true">Sound: on</button></div>
-    <div id="verTag" style="text-align:center;font-size:10px;opacity:.55;margin-top:4px;pointer-events:none">v44</div>
+    <div id="verTag" style="text-align:center;font-size:10px;opacity:.55;margin-top:4px;pointer-events:none">v45</div>
   </div>
 </section>
 
@@ -498,6 +501,7 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
       <button class="btn" id="retryBtn" type="button">RETRY</button>
       <button class="btn home" id="homeBtn" type="button">HOME</button>
     </div>
+    <button class="plink" id="shareBtn" type="button">Share my score</button>
   </div>
 </section>
 
@@ -1165,6 +1169,7 @@ function countUp(el, to, ms, delay, pre) {
   }, delay);
 }
 function fillOver(d) {
+  lastOverM = d.m;
   $('overLb').hidden = true;
   overEl.classList.toggle('is-best', d.isBest);
   $('newBest').hidden = !d.isBest;
@@ -1315,6 +1320,18 @@ bonusEl.addEventListener('click', e => { if (e.target === bonusEl) closeBonus();
 $('spinBtn').addEventListener('click', () => { try { initAudio(); SFX.ui(); } catch (e) {} openBonus('spin'); });
 $('chestBtn').addEventListener('click', () => { try { initAudio(); SFX.ui(); } catch (e) {} openBonus('chest'); });
 bonusTick();
+/* ---- share the game with friends ---- */
+const SHARE_URL = 'https://praveshkokode-akari.github.io/Hoppy-Run/';
+let lastOverM = 0;
+async function shareGame(m, btn) {
+  const text = m > 0 ? 'I ran ' + fmt(m) + ' m in Hoppy Run with my ' + ANIMALS[pal].name + '! Can you beat me? Free cute runner game:' : 'Hoppy Run is a free, cute runner game with 26 animal pals and 26 maps. Play it:';
+  try { if (navigator.share) { await navigator.share({ title: 'Hoppy Run', text, url: SHARE_URL }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const old = btn ? btn.textContent : '', done = msg => { if (btn && btn.tagName === 'BUTTON' && btn.classList.contains('plink')) { btn.textContent = msg; setTimeout(() => { btn.textContent = old; }, 2200); } else { const sm = btn && btn.querySelector('small'); if (sm) { const o = sm.textContent; sm.textContent = msg; setTimeout(() => { sm.textContent = o; }, 2200); } } };
+  try { await navigator.clipboard.writeText(text + ' ' + SHARE_URL); done('Link copied!'); }
+  catch (e) { try { window.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + SHARE_URL), '_blank'); } catch (e2) {} }
+}
+$('shareHome').addEventListener('click', e => { try { SFX.ui(); } catch (x) {} shareGame(0, e.currentTarget); });
+$('shareBtn').addEventListener('click', e => { try { SFX.ui(); } catch (x) {} shareGame(lastOverM, e.currentTarget); });
 function homeBestText() { return bestM[mode] ? MODE_NAME[mode] + ' best ' + fmt(bestM[mode]) + ' m' : ''; }
 function renderHome() {
   $('homeTreatsN').textContent = fmt(total);

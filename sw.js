@@ -1,6 +1,6 @@
 // Hoppy Run offline helper. Always asks the network first, so players get the newest game.
 // The saved copy is only used when there is no internet.
-const C = 'hoppy-run-v44';
+const C = 'hoppy-run-v45';
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
