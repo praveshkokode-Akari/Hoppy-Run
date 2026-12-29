@@ -4,14 +4,14 @@
   Is game ka poora code aur content Akari ka hai.
 -->
 <title>Hoppy Run</title>
-<meta name="hoppy-version" content="v43">
+<meta name="hoppy-version" content="v44">
+<meta name="color-scheme" content="light dark">
 <meta name="color-scheme" content="light dark">
 <meta name="color-scheme" content="light dark">
 <meta name="color-scheme" content="only light">
 <meta name="color-scheme" content="only light">
 <meta name="color-scheme" content="only light">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:search" content="A cheerful one-tap runner game for children. Pick from 26 animals, each collecting its own favourite food, with Easy, Normal and Hard levels, jump over friendly rocks and hedgehogs, duck under birds, grab magnets and shields, collect treats and stars, buy new pals like a lion, penguin or unicorn, and watch the day turn to sunset and night. Tap to jump, tap again in the air to jump twice. Has an easy mode with extra hearts. Works by touch, mouse or keyboard. Similar to endless runner games.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap">
@@ -263,6 +263,18 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
 .lb .nm { flex: 1; min-width: 0; text-align: left; font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lb .sc { font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; color: var(--carrot-deep); font-variant-numeric: tabular-nums; flex: none; }
 .lb-note { margin: 10px 4px 4px; text-align: center; color: var(--muted); font-weight: 700; font-size: 0.95rem; }
+.sidebtns { position: absolute; left: max(10px, env(safe-area-inset-left, 0px)); top: 27%; z-index: 5; display: flex; flex-direction: column; gap: 12px; }
+.sbtn { position: relative; width: 58px; padding: 6px 0 4px; border: 3px solid #fff; border-radius: 20px; background: rgba(255,255,255,0.92); box-shadow: 0 4px 0 rgba(60,40,110,0.28); display: flex; flex-direction: column; align-items: center; gap: 1px; font-family: var(--font-display); font-weight: 800; color: var(--ink); cursor: pointer; }
+.sbtn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(60,40,110,0.28); }
+.sbtn svg { width: 34px; height: 34px; display: block; }
+.sbtn small { font-size: 0.62rem; line-height: 1.1; letter-spacing: 0.02em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sbtn.ready small { color: var(--carrot-deep); }
+.sbtn .bdg { position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; border-radius: 10px; background: #ff4f6d; color: #fff; font-size: 0.8rem; line-height: 20px; text-align: center; border: 2px solid #fff; display: none; animation: pop 0.9s ease-in-out infinite alternate; }
+.sbtn.ready .bdg { display: block; }
+.bwrap { position: relative; width: 260px; height: 270px; margin: 0 auto; }
+.bwrap canvas { width: 260px; height: 260px; display: block; margin-top: 10px; }
+.bptr { position: absolute; left: 50%; top: 0; margin-left: -14px; width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 26px solid #ff4f6d; filter: drop-shadow(0 2px 0 #fff); z-index: 2; }
+.bres { min-height: 1.6em; margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; color: var(--carrot-deep); }
 .modal { z-index: 60; align-items: center; justify-content: center; background: rgba(52, 36, 90, 0.55); }
 .pcard { width: 100%; max-width: 380px; max-height: 100%; overflow-y: auto; box-sizing: border-box; background: var(--paper); border-radius: 26px; padding: 20px 20px 16px; display: flex; flex-direction: column; gap: 8px; text-align: center; box-shadow: 0 10px 0 rgba(52, 36, 90, 0.15); }
 .pcard > div { display: flex; flex-direction: column; gap: 8px; }
@@ -385,6 +397,10 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
     <div class="balloon"></div>
     <div class="hillA"></div><div class="hillB"></div>
   </div>
+  <div class="sidebtns">
+    <button class="sbtn" id="spinBtn" type="button" aria-label="Lucky spin"><span class="bdg">!</span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#fff" stroke="#4a3a5a" stroke-width="3"/><path d="M20 20 L20 3 A17 17 0 0 1 35 11.5Z" fill="#ff7a59"/><path d="M20 20 L35 11.5 A17 17 0 0 1 35 28.5Z" fill="#ffd23f"/><path d="M20 20 L35 28.5 A17 17 0 0 1 20 37Z" fill="#43c06b"/><path d="M20 20 L20 37 A17 17 0 0 1 5 28.5Z" fill="#4dc3ff"/><path d="M20 20 L5 28.5 A17 17 0 0 1 5 11.5Z" fill="#b58bff"/><path d="M20 20 L5 11.5 A17 17 0 0 1 20 3Z" fill="#ff8fb1"/><circle cx="20" cy="20" r="17" fill="none" stroke="#4a3a5a" stroke-width="3"/><circle cx="20" cy="20" r="4.5" fill="#fff" stroke="#4a3a5a" stroke-width="2.5"/></svg><small id="spinTxt">Spin</small></button>
+    <button class="sbtn" id="chestBtn" type="button" aria-label="Treasure chest"><span class="bdg">!</span><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="17" width="30" height="18" rx="3" fill="#b87333" stroke="#4a3a5a" stroke-width="3"/><path d="M5 20 A15 11 0 0 1 35 20 L35 17 A15 11 0 0 0 5 17Z" fill="#d9904a" stroke="#4a3a5a" stroke-width="3" stroke-linejoin="round"/><rect x="5" y="22" width="30" height="4" fill="#ffd23f" stroke="#4a3a5a" stroke-width="2"/><rect x="16.5" y="19" width="7" height="10" rx="2" fill="#ffd23f" stroke="#4a3a5a" stroke-width="2.5"/></svg><small id="chestTxt">Chest</small></button>
+  </div>
   <div class="scr-in">
     <div class="topbar">
       <div class="pill" id="homeTreats"><span class="dot"></span><span id="homeTreatsN">0</span></div>
@@ -404,7 +420,7 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
     </div>
     <button class="btn" id="homePlay" type="button">PLAY</button>
     <div class="tgls"><button class="btn soft tgl" data-k="mus" type="button" aria-pressed="true">Music: on</button><button class="btn soft tgl" data-k="sfx" type="button" aria-pressed="true">Sound: on</button></div>
-    <div id="verTag" style="text-align:center;font-size:10px;opacity:.55;margin-top:4px;pointer-events:none">v43</div>
+    <div id="verTag" style="text-align:center;font-size:10px;opacity:.55;margin-top:4px;pointer-events:none">v44</div>
   </div>
 </section>
 
@@ -425,6 +441,17 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
   <div class="modes" id="boardModes"><button class="mode" type="button" data-m="easy" aria-pressed="true">Easy</button><button class="mode" type="button" data-m="normal" aria-pressed="false">Normal</button><button class="mode" type="button" data-m="hard" aria-pressed="false">Hard</button></div>
   <div class="shop-scroll lb-wrap"><ol class="lb" id="lbList"></ol><p class="lb-note" id="lbNote" role="status"></p></div>
 </section>
+<section class="screen modal" id="bonus" aria-label="Bonus" hidden>
+  <div class="pcard" style="align-items:center;text-align:center">
+    <h2 id="bTitle">Lucky Spin</h2>
+    <p class="psub" id="bSub"></p>
+    <div class="bwrap"><div class="bptr" id="bPtr"></div><canvas id="bCv" width="520" height="520" aria-hidden="true"></canvas></div>
+    <p class="bres" id="bRes" aria-live="polite"></p>
+    <button class="btn" id="bGo" type="button">SPIN</button>
+    <button class="plink" id="bClose" type="button">Close</button>
+  </div>
+</section>
+
 <section class="screen modal" id="profile" aria-label="Player profile" hidden>
   <div class="pcard">
     <div id="profForm">
@@ -1200,6 +1227,94 @@ function drawHomeBg() {
   } catch (e) { hbOK = false; homeEl.classList.remove('hb'); }
   ({ ctx, W, H, DPR, U, px, gy, VS } = sv);
 }
+/* ---- bonus: lucky spin (every 24 h) and treasure chest (every 4 h) ---- */
+const SPIN_GAP = 24 * 3600e3, CHEST_GAP = 4 * 3600e3, CHEST_PRIZE = 100;
+const WHEEL = [{ v: 20, w: 26, c: '#ff8fb1' }, { v: 50, w: 16, c: '#ffd23f' }, { v: 30, w: 22, c: '#4dc3ff' }, { v: 100, w: 8, c: '#43c06b' }, { v: 25, w: 20, c: '#b58bff' }, { v: 200, w: 3, c: '#ff7a59' }, { v: 40, w: 15, c: '#4dc3ff' }, { v: 500, w: 1, c: '#ffd23f' }];
+let spinAt = +store.get('spinAt', 0) || 0, chestAt = +store.get('chestAt', 0) || 0, bMode = '', bBusy = false, bAng = 0, bOpen = 0;
+const bonusEl = $('bonus'), bCv = $('bCv'), bx = bCv.getContext('2d');
+function addTreats(n) { total += n; store.set('total', total); $('homeTreatsN').textContent = fmt(total); lbSoon(); }
+function leftTxt(ms) { const m = Math.ceil(ms / 60000); return m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : m + ' min'; }
+function bonusTick() {
+  if (homeEl.hidden) return;
+  const now = Date.now(), sl = spinAt + SPIN_GAP - now, cl = chestAt + CHEST_GAP - now;
+  $('spinBtn').classList.toggle('ready', sl <= 0); $('spinTxt').textContent = sl <= 0 ? 'Free!' : leftTxt(sl);
+  $('chestBtn').classList.toggle('ready', cl <= 0); $('chestTxt').textContent = cl <= 0 ? 'Free!' : leftTxt(cl);
+}
+setInterval(bonusTick, 1000);
+function drawWheel() {
+  const c = bx, R = 260; c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, R, R);
+  c.save(); c.translate(130, 138); c.rotate(bAng);
+  const n = WHEEL.length, a = TAU / n, r = 112;
+  c.lineJoin = 'round';
+  for (let i = 0; i < n; i++) {
+    c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, -Math.PI / 2 + i * a - a / 2, -Math.PI / 2 + i * a + a / 2); c.closePath();
+    c.fillStyle = WHEEL[i].c; c.fill(); c.lineWidth = 3; c.strokeStyle = '#fff'; c.stroke();
+    c.save(); c.rotate(i * a); c.fillStyle = '#4a3a5a'; c.font = '800 20px "Baloo 2", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(WHEEL[i].v, 0, -r * 0.68); c.restore();
+  }
+  c.beginPath(); c.arc(0, 0, r, 0, TAU); c.lineWidth = 6; c.strokeStyle = '#4a3a5a'; c.stroke();
+  c.beginPath(); c.arc(0, 0, 16, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 4; c.stroke();
+  c.restore();
+}
+function drawChest(open) {
+  const c = bx; c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 260, 260); c.lineJoin = 'round'; c.lineCap = 'round';
+  const bob = open >= 1 ? 0 : Math.sin(performance.now() / 260) * 2 * (1 - open);
+  c.save(); c.translate(130, 150 + bob);
+  if (open > 0) { const g = c.createRadialGradient(0, -20, 4, 0, -20, 120 * open); g.addColorStop(0, 'rgba(255,240,150,0.95)'); g.addColorStop(1, 'rgba(255,240,150,0)'); c.fillStyle = g; c.fillRect(-130, -140, 260, 200); }
+  c.fillStyle = '#c47a3a'; c.strokeStyle = '#4a3a5a'; c.lineWidth = 5;
+  c.beginPath(); c.roundRect(-78, -10, 156, 84, 12); c.fill(); c.stroke();
+  c.fillStyle = '#ffd23f'; c.fillRect(-78, 18, 156, 14); c.strokeRect(-78, 18, 156, 14);
+  if (open > 0) { c.fillStyle = '#ffd23f'; for (let i = 0; i < 7; i++) { const x = -60 + i * 20, y = -16 - Math.sin(i * 1.7) * 6; c.beginPath(); c.arc(x, y, 11, 0, TAU); c.fill(); c.stroke(); } }
+  c.save(); c.translate(-78, -10); c.rotate(-open * 1.15);
+  c.fillStyle = '#e09a55'; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -26); c.quadraticCurveTo(78, -70, 156, -26); c.lineTo(156, 0); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = '#ffd23f'; c.fillRect(0, -14, 156, 14); c.strokeRect(0, -14, 156, 14);
+  c.restore();
+  if (open < 0.4) { c.fillStyle = '#ffd23f'; c.beginPath(); c.roundRect(-14, 6, 28, 34, 6); c.fill(); c.stroke(); c.fillStyle = '#4a3a5a'; c.beginPath(); c.arc(0, 20, 4, 0, TAU); c.fill(); }
+  c.restore();
+}
+let bRaf = 0;
+function chestLoop() { if (bMode !== 'chest') return; drawChest(bOpen); bRaf = requestAnimationFrame(chestLoop); }
+function openBonus(mode) {
+  bMode = mode; bBusy = false; bOpen = 0; bAng = 0; bonusEl.hidden = false; $('bRes').textContent = '';
+  const spin = mode === 'spin', now = Date.now(), left = (spin ? spinAt + SPIN_GAP : chestAt + CHEST_GAP) - now;
+  $('bTitle').textContent = spin ? 'Lucky Spin' : 'Treasure Chest'; $('bPtr').style.display = spin ? 'block' : 'none';
+  $('bGo').textContent = spin ? 'SPIN' : 'OPEN';
+  $('bSub').textContent = left > 0 ? 'Come back in ' + leftTxt(left) + '.' : spin ? 'One free spin every day!' : 'Open it for ' + CHEST_PRIZE + ' treats. A new one every 4 hours!';
+  $('bGo').disabled = left > 0; $('bGo').style.opacity = left > 0 ? 0.5 : 1;
+  cancelAnimationFrame(bRaf); if (spin) drawWheel(); else chestLoop();
+}
+function closeBonus() { if (bBusy) return; bonusEl.hidden = true; cancelAnimationFrame(bRaf); bMode = ''; bonusTick(); }
+function bonusDone(n) {
+  addTreats(n); try { SFX.coin(); fanfare(); } catch (e) {}
+  const spin = bMode === 'spin'; if (spin) spinAt = Date.now(); else chestAt = Date.now();
+  store.set(spin ? 'spinAt' : 'chestAt', spin ? spinAt : chestAt); lbSoon();
+  $('bRes').textContent = '+' + n + ' treats!'; $('bSub').textContent = 'Come back in ' + leftTxt(spin ? SPIN_GAP : CHEST_GAP) + '.';
+  $('bGo').disabled = true; $('bGo').style.opacity = 0.5; bBusy = false; bonusTick();
+}
+$('bGo').addEventListener('click', () => {
+  if (bBusy || !bMode) return; try { initAudio(); SFX.ui(); } catch (e) {}
+  if (Date.now() < (bMode === 'spin' ? spinAt + SPIN_GAP : chestAt + CHEST_GAP)) return;
+  bBusy = true; $('bGo').disabled = true;
+  if (bMode === 'chest') {
+    const t0 = performance.now(); (function step(t) { bOpen = clamp((t - t0) / 700, 0, 1); if (bOpen < 1) requestAnimationFrame(step); else bonusDone(CHEST_PRIZE); })(t0);
+    return;
+  }
+  let tot = 0; WHEEL.forEach(w => tot += w.w); let r = Math.random() * tot, idx = 0;
+  for (; idx < WHEEL.length - 1; idx++) { r -= WHEEL[idx].w; if (r < 0) break; }
+  const a = TAU / WHEEL.length, jitter = (Math.random() - 0.5) * a * 0.6;
+  const from = bAng, to = TAU * 5 - idx * a + jitter + Math.floor(from / TAU) * TAU, t0 = performance.now(), dur = 4200;
+  let lastTick = -1;
+  (function step(t) {
+    const k = clamp((t - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 3);
+    bAng = from + (to - from) * e; drawWheel();
+    const seg = Math.floor(((-bAng % TAU) + TAU) / a + 0.5); if (seg !== lastTick) { lastTick = seg; try { SFX.ui(); } catch (e2) {} }
+    if (k < 1) requestAnimationFrame(step); else bonusDone(WHEEL[idx].v);
+  })(t0);
+});
+$('bClose').addEventListener('click', closeBonus);
+bonusEl.addEventListener('click', e => { if (e.target === bonusEl) closeBonus(); });
+$('spinBtn').addEventListener('click', () => { try { initAudio(); SFX.ui(); } catch (e) {} openBonus('spin'); });
+$('chestBtn').addEventListener('click', () => { try { initAudio(); SFX.ui(); } catch (e) {} openBonus('chest'); });
+bonusTick();
 function homeBestText() { return bestM[mode] ? MODE_NAME[mode] + ' best ' + fmt(bestM[mode]) + ' m' : ''; }
 function renderHome() {
   $('homeTreatsN').textContent = fmt(total);
@@ -2099,7 +2214,7 @@ const localDB = {
 };
 const lbAPI = ONLINE ? cloudDB : localDB;
 /* account save: treats, pals, maps and selection travel with the account */
-function saveSnap() { const ts = Date.now(); store.set('savets', ts); return JSON.stringify({ t: total, o: owned, p: pal, m: mapKey, ts }); }
+function saveSnap() { const ts = Date.now(); store.set('savets', ts); return JSON.stringify({ t: total, o: owned, p: pal, m: mapKey, s: spinAt, c: chestAt, ts }); }
 function applySave(str, force) {
   let d = null; try { d = JSON.parse(str); } catch (e) {}
   if (!d || typeof d !== 'object') return false;
@@ -2110,6 +2225,7 @@ function applySave(str, force) {
   if (typeof d.t === 'number' && d.t >= 0) { total = Math.floor(d.t); store.set('total', total); }
   if (ANIMALS[d.p] && owned.includes(d.p)) { pal = d.p; store.set('pal', pal); }
   if (MAPS[d.m] && owned.includes(d.m)) setMap(d.m);
+  if (+d.s > spinAt) { spinAt = +d.s; store.set('spinAt', spinAt); } if (+d.c > chestAt) { chestAt = +d.c; store.set('chestAt', chestAt); }
   store.set('savets', d.ts || Date.now());
   try { buildPals(); drawFoodIcon(); } catch (e) {}
   return true;
