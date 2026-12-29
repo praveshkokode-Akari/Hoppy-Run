@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Secret PIN hashes. Nobody can read this collection.
+    // A write only passes when the sender knows the PIN hash already stored.
+    match /players/{nick} {
+      allow get, list, delete: if false;
+      allow create: if nick.matches('^[a-z0-9_]{3,12}$')
+        && request.resource.data.keys().hasOnly(['pinHash', 'stamp'])
+        && request.resource.data.pinHash is string && request.resource.data.pinHash.size() == 64
+        && request.resource.data.stamp is string && request.resource.data.stamp.size() <= 40;
+      allow update: if request.resource.data.keys().hasOnly(['pinHash', 'stamp'])
+        && request.resource.data.pinHash == resource.data.pinHash
+        && request.resource.data.stamp is string && request.resource.data.stamp.size() <= 40;
+    }
+
+    // Public leaderboard. Anyone can read. A write only passes when the SAME request
+    // also updates players/{nick} with the correct PIN hash (so the stamp changes).
+    match /board/{nick} {
+      allow get, list: if true;
+      allow delete: if false;
+      allow create: if !exists(/databases/$(database)/documents/players/$(nick))
+        && existsAfter(/databases/$(database)/documents/players/$(nick))
+        && request.resource.data.keys().hasOnly(['name', 'pal', 'easy', 'normal', 'hard', 'save'])
+        && request.resource.data.name is string && request.resource.data.name.lower() == nick
+        && request.resource.data.pal is string && request.resource.data.pal.size() <= 12
+        && request.resource.data.save is string && request.resource.data.save.size() <= 1500
+        && request.resource.data.easy == 0 && request.resource.data.normal == 0 && request.resource.data.hard == 0;
+      allow update: if getAfter(/databases/$(database)/documents/players/$(nick)).data.stamp
+          != get(/databases/$(database)/documents/players/$(nick)).data.stamp
+        && request.resource.data.keys().hasOnly(['name', 'pal', 'easy', 'normal', 'hard', 'save'])
+        && request.resource.data.name is string && request.resource.data.name.lower() == nick
+        && request.resource.data.pal is string && request.resource.data.pal.size() <= 12
+        && request.resource.data.save is string && request.resource.data.save.size() <= 1500
+        && request.resource.data.easy is int && request.resource.data.normal is int && request.resource.data.hard is int
+        && request.resource.data.easy >= resource.data.easy && request.resource.data.easy <= 100000
+        && request.resource.data.normal >= resource.data.normal && request.resource.data.normal <= 100000
+        && request.resource.data.hard >= resource.data.hard && request.resource.data.hard <= 100000;
+    }
+  }
+}
