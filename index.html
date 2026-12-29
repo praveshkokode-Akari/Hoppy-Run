@@ -4,12 +4,12 @@
   Is game ka poora code aur content Akari ka hai.
 -->
 <title>Hoppy Run</title>
-<meta name="hoppy-version" content="v45">
+<meta name="hoppy-version" content="v46">
 <meta name="color-scheme" content="light dark">
 <meta name="color-scheme" content="light dark">
 <meta name="color-scheme" content="light dark">
 <meta name="color-scheme" content="light dark">
-<meta name="color-scheme" content="only light">
+<meta name="color-scheme" content="light dark">
 <meta name="color-scheme" content="only light">
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="A cheerful one-tap runner game for children. Pick from 26 animals, each collecting its own favourite food, with Easy, Normal and Hard levels, jump over friendly rocks and hedgehogs, duck under birds, grab magnets and shields, collect treats and stars, buy new pals like a lion, penguin or unicorn, and watch the day turn to sunset and night. Tap to jump, tap again in the air to jump twice. Has an easy mode with extra hearts. Works by touch, mouse or keyboard. Similar to endless runner games.">
@@ -423,7 +423,7 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
     </div>
     <button class="btn" id="homePlay" type="button">PLAY</button>
     <div class="tgls"><button class="btn soft tgl" data-k="mus" type="button" aria-pressed="true">Music: on</button><button class="btn soft tgl" data-k="sfx" type="button" aria-pressed="true">Sound: on</button></div>
-    <div id="verTag" style="text-align:center;font-size:10px;opacity:.55;margin-top:4px;pointer-events:none">v45</div>
+    <div id="verTag" style="text-align:center;font-size:10px;opacity:.55;margin-top:4px;pointer-events:none">v46</div>
   </div>
 </section>
 
@@ -1323,12 +1323,40 @@ bonusTick();
 /* ---- share the game with friends ---- */
 const SHARE_URL = 'https://praveshkokode-akari.github.io/Hoppy-Run/';
 let lastOverM = 0;
+/* a 1080x1080 picture with your pal and score, drawn right here */
+function makeCard(m) {
+  const S = 1080, cv2 = document.createElement('canvas'); cv2.width = cv2.height = S; const c = cv2.getContext('2d');
+  const ff = getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif';
+  const g = c.createLinearGradient(0, 0, 0, S); g.addColorStop(0, '#6fcbff'); g.addColorStop(0.7, '#bfe9ff'); g.addColorStop(1, '#e6f8ff'); c.fillStyle = g; c.fillRect(0, 0, S, S);
+  c.fillStyle = '#ffe27a'; c.beginPath(); c.arc(870, 190, 110, 0, TAU); c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.9)'; [[170, 330, 1], [760, 400, 0.8], [520, 250, 0.6]].forEach(([x, y, k]) => { c.beginPath(); c.ellipse(x, y, 110 * k, 44 * k, 0, 0, TAU); c.ellipse(x + 70 * k, y - 20 * k, 70 * k, 44 * k, 0, 0, TAU); c.ellipse(x - 60 * k, y - 10 * k, 60 * k, 36 * k, 0, 0, TAU); c.fill(); });
+  c.fillStyle = '#8fdc9a'; c.beginPath(); c.ellipse(260, 860, 520, 190, 0, 0, TAU); c.fill();
+  c.fillStyle = '#62c874'; c.beginPath(); c.ellipse(860, 900, 560, 170, 0, 0, TAU); c.fill();
+  c.fillStyle = '#43b05a'; c.fillRect(0, 850, S, 40); c.fillStyle = '#c47a3a'; c.fillRect(0, 890, S, S - 890);
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  drawAnimal(c, pal, S / 2, 860, 190, { ground: true, t: 0 });
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 16; c.strokeStyle = '#fff'; c.fillStyle = '#ff8a1f';
+  c.font = '800 150px ' + ff; c.strokeText('Hoppy Run', S / 2, 130); c.fillText('Hoppy Run', S / 2, 130);
+  c.lineWidth = 10; c.font = '800 ' + (m > 0 ? 120 : 64) + 'px ' + ff; c.fillStyle = '#4a3a5a';
+  if (m > 0) { c.strokeText('I ran ' + fmt(m) + ' m!', S / 2, 270); c.fillText('I ran ' + fmt(m) + ' m!', S / 2, 270); c.font = '800 56px ' + ff; c.lineWidth = 8; c.strokeText('Can you beat me?', S / 2, 360); c.fillText('Can you beat me?', S / 2, 360); }
+  else { c.strokeText('Free cute runner game', S / 2, 260); c.fillText('Free cute runner game', S / 2, 260); }
+  c.fillStyle = '#ff8a1f'; c.beginPath(); c.roundRect(150, 940, 780, 100, 50); c.fill(); c.lineWidth = 6; c.strokeStyle = '#fff'; c.stroke();
+  c.fillStyle = '#fff'; c.font = '800 44px ' + ff; c.fillText('26 pals \u2022 26 maps \u2022 Play free', S / 2, 992);
+  return new Promise(res => cv2.toBlob(res, 'image/png'));
+}
 async function shareGame(m, btn) {
-  const text = m > 0 ? 'I ran ' + fmt(m) + ' m in Hoppy Run with my ' + ANIMALS[pal].name + '! Can you beat me? Free cute runner game:' : 'Hoppy Run is a free, cute runner game with 26 animal pals and 26 maps. Play it:';
-  try { if (navigator.share) { await navigator.share({ title: 'Hoppy Run', text, url: SHARE_URL }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-  const old = btn ? btn.textContent : '', done = msg => { if (btn && btn.tagName === 'BUTTON' && btn.classList.contains('plink')) { btn.textContent = msg; setTimeout(() => { btn.textContent = old; }, 2200); } else { const sm = btn && btn.querySelector('small'); if (sm) { const o = sm.textContent; sm.textContent = msg; setTimeout(() => { sm.textContent = o; }, 2200); } } };
-  try { await navigator.clipboard.writeText(text + ' ' + SHARE_URL); done('Link copied!'); }
-  catch (e) { try { window.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + SHARE_URL), '_blank'); } catch (e2) {} }
+  const text = (m > 0 ? 'I ran ' + fmt(m) + ' m in Hoppy Run with my ' + ANIMALS[pal].name + '! Can you beat me? Free cute runner game: ' : 'Hoppy Run is a free, cute runner game with 26 animal pals and 26 maps. Play it: ') + SHARE_URL;
+  const label = msg => { if (!btn) return; const old = btn.classList.contains('plink') ? btn : btn.querySelector('small'); if (!old) return; const o = old.textContent; old.textContent = msg; setTimeout(() => { old.textContent = o; }, 2200); };
+  let file = null;
+  try { const blob = await makeCard(m); if (blob) file = new File([blob], 'hoppy-run.png', { type: 'image/png' }); } catch (e) {}
+  try {
+    if (navigator.share) {
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Hoppy Run', text }); return; }
+      await navigator.share({ title: 'Hoppy Run', text, url: SHARE_URL }); return;
+    }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); label('Link copied!'); }
+  catch (e) { try { window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'); } catch (e2) {} }
 }
 $('shareHome').addEventListener('click', e => { try { SFX.ui(); } catch (x) {} shareGame(0, e.currentTarget); });
 $('shareBtn').addEventListener('click', e => { try { SFX.ui(); } catch (x) {} shareGame(lastOverM, e.currentTarget); });
