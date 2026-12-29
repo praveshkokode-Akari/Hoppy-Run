@@ -4,14 +4,14 @@
   Is game ka poora code aur content Akari ka hai.
 -->
 <title>Hoppy Run</title>
-<meta name="hoppy-version" content="v40">
+<meta name="hoppy-version" content="v41">
+<meta name="color-scheme" content="only light">
 <meta name="color-scheme" content="only light">
 <meta name="color-scheme" content="only light">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#6fcbff">
-<link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="A cheerful one-tap runner game for children. Pick from 26 animals, each collecting its own favourite food, with Easy, Normal and Hard levels, jump over friendly rocks and hedgehogs, duck under birds, grab magnets and shields, collect treats and stars, buy new pals like a lion, penguin or unicorn, and watch the day turn to sunset and night. Tap to jump, tap again in the air to jump twice. Has an easy mode with extra hearts. Works by touch, mouse or keyboard. Similar to endless runner games.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap">
@@ -171,6 +171,12 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
 .screen h1 { margin: 0; flex: none; font-family: var(--font-display); font-weight: 800; font-size: clamp(2.4rem, 11vw, 3.4rem); line-height: 1; color: var(--carrot); text-shadow: 0 3px 0 #fff; }
 .stage { flex: 1 1 0; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 96px; }
 .petbox { position: relative; height: 100%; aspect-ratio: 1 / 1; max-height: 300px; max-width: min(72vw, 300px); }
+.scene #homeBg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#home.hb .scene > :not(canvas) { display: none; }
+#home.hb .petbox::after { display: none; }
+#home.hb .petbox canvas { animation: none; }
+#home.hb h1 { text-shadow: 0 3px 0 rgba(255,255,255,0.55), 0 6px 14px rgba(40,20,80,0.25); }
+#home.hb .palname, #home.hb .loves, #home.hb .loves span, #home.hb .label { color: #fff; text-shadow: 0 2px 0 rgba(40,20,80,0.6), 0 0 8px rgba(40,20,80,0.35); }
 .petbox::after { content: ''; position: absolute; left: 6%; right: 6%; bottom: 0; height: 14%; border-radius: 50%; background: #58c85f; box-shadow: 0 5px 0 #3fae4a; }
 .petbox canvas { position: relative; z-index: 1; width: 100%; height: 100%; display: block; animation: bob 1.8s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(-8px); } }
@@ -373,6 +379,7 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
 
 <section class="screen" id="home" aria-label="Home">
   <div class="scene" aria-hidden="true">
+    <canvas id="homeBg"></canvas>
     <div class="sun"></div><div class="rainbow"></div>
     <div class="cloud" style="--t:12%;--s:46s;--w:120px;--d:-8s"></div><div class="cloud" style="--t:24%;--s:62s;--w:84px;--d:-30s"></div><div class="cloud" style="--t:8%;--s:80s;--w:70px;--d:-50s"></div>
     <div class="balloon"></div>
@@ -397,7 +404,7 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
     </div>
     <button class="btn" id="homePlay" type="button">PLAY</button>
     <div class="tgls"><button class="btn soft tgl" data-k="mus" type="button" aria-pressed="true">Music: on</button><button class="btn soft tgl" data-k="sfx" type="button" aria-pressed="true">Sound: on</button></div>
-    <div id="verTag" style="text-align:center;font-size:10px;opacity:.55;margin-top:4px;pointer-events:none">v40</div>
+    <div id="verTag" style="text-align:center;font-size:10px;opacity:.55;margin-top:4px;pointer-events:none">v41</div>
   </div>
 </section>
 
@@ -498,7 +505,7 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
-const arena = $('arena'), cv = $('cv'), ctx = cv.getContext('2d');
+const arena = $('arena'), cv = $('cv'); let ctx = cv.getContext('2d');
 const ov = $('ov'), ovTitle = $('ovTitle'), ovSub = $('ovSub'), starsEl = $('stars'), statsEl = $('stats'), bestEl = $('best');
 const mapsEl = $('maps'), mapGrid = $('mapGrid'), mapInfo = $('mapInfo'), mapAct = $('mapAct');
 const palsEl = $('pals'), playBtn = $('playBtn'), menuBtn = $('menuBtn'), overEl = $('over'), confEl = $('overConf');
@@ -1168,7 +1175,30 @@ function drawHomePal() {
   const d = Math.min(window.devicePixelRatio || 1, 2), n = 260;
   homePal.width = homePal.height = n * d;
   const cx = homePal.getContext('2d'); cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, n, n);
-  drawAnimal(cx, pal, n * 0.5, n * 0.9, n * 0.27, { ground: true, t: 0 });
+  drawAnimal(cx, pal, n * 0.5, n * 0.9, n * 0.33, { ground: true, t: 0 });
+}
+const hbCv = $('homeBg'), hbCtx = hbCv.getContext('2d'); let hbOK = true, hbT = 0;
+function drawHomePalFrame() {
+  const n = 260, d = homePal.width / n, cx = homePal.getContext('2d');
+  cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, n, n);
+  drawAnimal(cx, pal, n * 0.5, n * 0.9, n * 0.33, { ground: true, t: p.t });
+}
+/* the home screen shows the map you picked, drawn with the same code as the game */
+function drawHomeBg() {
+  if (!hbOK || homeEl.hidden) return;
+  const sv = { ctx, W, H, DPR, U, px, gy, VS };
+  try {
+    const r = homeEl.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height);
+    if (w < 80 || h < 80) return;
+    const d = Math.min(window.devicePixelRatio || 1, 1.5);
+    if (hbCv.width !== Math.round(w * d) || hbCv.height !== Math.round(h * d)) { hbCv.width = Math.round(w * d); hbCv.height = Math.round(h * d); }
+    const pr = homePal.getBoundingClientRect(), feet = pr.top - r.top + pr.height * 0.9;
+    ctx = hbCtx; W = w; H = h; DPR = d; U = Math.min(w / 12, h / 7); px = w * 0.5; gy = clamp(feet, h * 0.3, h * 0.9); VS = clamp(gy / (U * 9), 1, 2.4);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.globalAlpha = 1; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    drawBg(); drawFx();
+    homeEl.classList.add('hb');
+  } catch (e) { hbOK = false; homeEl.classList.remove('hb'); }
+  ({ ctx, W, H, DPR, U, px, gy, VS } = sv);
 }
 function homeBestText() { return bestM[mode] ? MODE_NAME[mode] + ' best ' + fmt(bestM[mode]) + ' m' : ''; }
 function renderHome() {
@@ -1990,6 +2020,7 @@ function frame(t) {
   else if (state === 'menu') idle(dt);
   else if (state === 'over') { updateParts(dt); time += dt; }
   if (playing) draw();
+  else if (state === 'menu') { hbT += raw; if (hbT >= 32) { hbT = 0; drawHomeBg(); if (!homeEl.hidden) drawHomePalFrame(); } }
 }
 
 /* ---------- profile and leaderboard ---------- */
