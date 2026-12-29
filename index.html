@@ -4,14 +4,14 @@
   Is game ka poora code aur content Akari ka hai.
 -->
 <title>Hoppy Run</title>
-<meta name="hoppy-version" content="v42">
+<meta name="hoppy-version" content="v43">
+<meta name="color-scheme" content="light dark">
 <meta name="color-scheme" content="light dark">
 <meta name="color-scheme" content="only light">
 <meta name="color-scheme" content="only light">
 <meta name="color-scheme" content="only light">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.json">
 <meta name="claude:search" content="A cheerful one-tap runner game for children. Pick from 26 animals, each collecting its own favourite food, with Easy, Normal and Hard levels, jump over friendly rocks and hedgehogs, duck under birds, grab magnets and shields, collect treats and stars, buy new pals like a lion, penguin or unicorn, and watch the day turn to sunset and night. Tap to jump, tap again in the air to jump twice. Has an easy mode with extra hearts. Works by touch, mouse or keyboard. Similar to endless runner games.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap">
@@ -404,7 +404,7 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
     </div>
     <button class="btn" id="homePlay" type="button">PLAY</button>
     <div class="tgls"><button class="btn soft tgl" data-k="mus" type="button" aria-pressed="true">Music: on</button><button class="btn soft tgl" data-k="sfx" type="button" aria-pressed="true">Sound: on</button></div>
-    <div id="verTag" style="text-align:center;font-size:10px;opacity:.55;margin-top:4px;pointer-events:none">v42</div>
+    <div id="verTag" style="text-align:center;font-size:10px;opacity:.55;margin-top:4px;pointer-events:none">v43</div>
   </div>
 </section>
 
@@ -1474,7 +1474,7 @@ function drawBg() {
     }
   }
   ctx.globalAlpha = 1;
-  if (Q) { if (M.rainbow) drawRainbow(); if (M.balloons) drawBalloons(); if (night > 0.5) drawShoot(); }
+  if (M.rainbow) drawRainbow(); if (M.balloons) drawBalloons(); if (Q && night > 0.5) drawShoot();
   if (Q && night < 0.7) {
     const sy = gy * (0.18 + 0.22 * sunset), ra = 0.07 * (1 - night) * (1 - 0.4 * sunset);
     ctx.fillStyle = 'rgba(255,244,190,' + ra + ')';
@@ -1495,7 +1495,7 @@ function drawBg() {
   const hz = ctx.createLinearGradient(0, gy - 7 * U * VS, 0, gy - U); hz.addColorStop(0, ca(cur.bot, 0)); hz.addColorStop(1, ca(cur.bot, 0.55));
   ctx.fillStyle = hz; ctx.fillRect(0, gy - 7 * U * VS, W, 6 * U * VS);
   hills(0.12, 3 * U * VS, gy - 1.2 * U * VS, 0.35, cur.h1);
-  if (Q && M.mill) drawWindmills();
+  if (M.mill) drawWindmills();
   if (Q) {
     ctx.globalAlpha = 0.62;
     for (let i = Math.floor((dist * 0.28 - px / U) / 2.6) - 1; i * 2.6 < dist * 0.28 + (W - px) / U + 2; i++) {
@@ -1507,7 +1507,7 @@ function drawBg() {
     { const fg = ctx.createLinearGradient(0, gy - 4.5 * U, 0, gy); fg.addColorStop(0, ca(cur.bot, 0)); fg.addColorStop(1, ca(cur.bot, 0.38)); ctx.fillStyle = fg; ctx.fillRect(0, gy - 4.5 * U, W, 4.5 * U); }
   }
   hills(0.3, 1.6 * U, gy - 0.1 * U, 0.6, cur.h2);
-  if (Q) drawCritters();
+  drawCritters();
   for (let i = Math.floor((dist * 0.55 - px / U) / 3.1) - 1; i * 3.1 < dist * 0.55 + (W - px) / U + 2; i++) {
     if (hash(i + 7) < 0.45) continue;
     const tx = px + (i * 3.1 + hash(i) * 1.6 - dist * 0.55) * U, s = (0.8 + hash(i + 3) * 0.6) * (M.ds || 1);
@@ -2013,7 +2013,7 @@ function frame(t) {
   const dt = Math.min(0.045, raw / 1000);
   if (raw < 250 && state === 'play') {
     fpsE = fpsE * 0.9 + raw * 0.1;
-    if (fpsE > 24) { if (++fpsBad > 45) { fpsBad = 0; fpsE = 16.7; if (Q) Q = 0; else if (qTier < 2) { qTier++; DPRcap = qTier === 1 ? 1.5 : 1; resize(); } } } else fpsBad = 0;
+    if (fpsE > 28) { if (++fpsBad > (qTier < 2 ? 60 : 240)) { fpsBad = 0; fpsE = 16.7; if (qTier < 2) { qTier++; DPRcap = qTier === 1 ? 1.5 : 1; resize(); } else if (Q) Q = 0; } } else fpsBad = Math.max(0, fpsBad - 2);
   }
   musicTick();
   if (state === 'play') update(dt);
