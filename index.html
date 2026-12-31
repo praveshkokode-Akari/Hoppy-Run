@@ -4,7 +4,7 @@
   Is game ka poora code aur content Akari ka hai.
 -->
 <title>Hoppy Run</title>
-<meta name="hoppy-version" content="v47">
+<meta name="hoppy-version" content="v48">
 <meta name="color-scheme" content="light dark">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -91,9 +91,12 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
 .banner.on { opacity: 1; transform: scale(1); }
 .hint {
   position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
-  background: var(--paper); border-radius: 999px; padding: 8px 16px; width: max-content; max-width: calc(100% - 24px);
-  text-align: center; font-size: 0.95rem; pointer-events: none;
+  background: var(--paper); border: 3px solid var(--carrot); border-radius: 22px; padding: 10px 18px; width: max-content; max-width: calc(100% - 24px);
+  text-align: center; font-size: 1.25rem; line-height: 1.25; font-weight: 800; pointer-events: none; box-shadow: 0 3px 0 rgba(52, 36, 90, 0.18);
+  animation: hintBeat 1.2s ease-in-out infinite;
 }
+@keyframes hintBeat { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .hint { animation: none; } }
 .overlay {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   padding: 14px; background: rgba(124, 200, 242, 0.55);
@@ -124,6 +127,12 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
 .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--carrot-deep); }
 .btn.soft { background: #fff; border: 3px solid var(--line); box-shadow: none; font-size: 1rem; min-height: 44px; padding: 4px 20px; letter-spacing: 0; }
 .btn.soft:active { transform: none; }
+#pfGuest { min-height: 64px; font-size: 1.7rem; margin-top: 4px; }
+.pguest { margin: -2px 0 0; font-size: 0.95rem; font-weight: 700; color: var(--muted); text-align: center; }
+.por { margin: 6px 0 0; text-align: center; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.por::before, .por::after { content: ""; flex: 1; height: 2px; background: var(--line); }
+#pfGo.soft { min-height: 48px; font-size: 1.1rem; margin-top: 8px; margin-top: 8px; }
+#pfGuest:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(52, 36, 90, 0.14); }
 :is(.btn, .pal, .mode, .pause):focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .stars { display: flex; gap: 6px; }
 .stars svg { width: 46px; height: 46px; }
@@ -376,7 +385,7 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
   <canvas id="cv"></canvas>
   <button class="pause" id="pause" type="button" aria-label="Pause"><svg viewBox="0 0 18 18"><rect x="3" y="2" width="4.5" height="14" rx="1.5"/><rect x="10.5" y="2" width="4.5" height="14" rx="1.5"/></svg></button>
   <div class="banner" id="banner"></div>
-  <div class="hint" id="hint" hidden>Tap to jump! Tap again in the air to jump twice.</div>
+  <div class="hint" id="hint" hidden>Tap to jump! Tap AGAIN in the air to double jump!</div>
   <div class="overlay" id="ov">
     <div class="panel">
       <h1 id="ovTitle">Hoppy Run</h1>
@@ -423,7 +432,7 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
     </div>
     <button class="btn" id="homePlay" type="button">PLAY</button>
     <div class="tgls"><button class="btn soft tgl" data-k="mus" type="button" aria-pressed="true">Music: on</button><button class="btn soft tgl" data-k="sfx" type="button" aria-pressed="true">Sound: on</button></div>
-    <div id="verTag" style="text-align:center;font-size:10px;opacity:.55;margin-top:4px;pointer-events:none">v1.0</div>
+    <div id="verTag" style="text-align:center;font-size:10px;opacity:.55;margin-top:4px;pointer-events:none">v1.1</div>
   </div>
 </section>
 
@@ -459,14 +468,16 @@ canvas#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: bl
   <div class="pcard">
     <div id="profForm">
       <h2>Who is playing?</h2>
+      <button class="btn" id="pfGuest" type="button">PLAY NOW</button>
+      <p class="pguest">as a guest, no sign-up needed</p>
+      <p class="por"><span>or save your progress</span></p>
       <p class="psub">Pick a nickname and 4 numbers as your secret PIN. Use them again to get your scores back.</p>
       <label for="pfNick">Nickname</label>
       <input id="pfNick" type="text" maxlength="12" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="HoppyAnu">
       <label for="pfPin">PIN (4 numbers)</label>
       <input id="pfPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" enterkeyhint="go" placeholder="....">
       <p class="pmsg" id="pfMsg" role="status"></p>
-      <button class="btn" id="pfGo" type="button">LET'S GO</button>
-      <button class="btn soft" id="pfGuest" type="button">Play as guest</button>
+      <button class="btn soft" id="pfGo" type="button">Sign in / Create ID</button>
       <p class="pfine">Do not use your real name. Never tell your PIN to anyone.</p>
     </div>
     <div id="profIn" hidden>
@@ -590,7 +601,7 @@ const MODE_KEYS = ['easy', 'normal', 'hard'], MODE_NAME = { easy: 'Easy', normal
   const e = i === 24 ? 15000 : Math.round(500 * Math.pow(30, i / 24) / 50) * 50;
   ANIMALS[k].goal = { easy: e, normal: Math.max(50, Math.round(e * 0.8 / 50) * 50), hard: Math.max(50, Math.round(e * 0.6 / 50) * 50) };
 });
-const HINT_TXT = 'Tap to jump! Tap again in the air to jump twice.';
+const HINT_TXT = 'Tap to jump! Tap AGAIN in the air to double jump!';
 const PAL = [
   { top: '#6fcbff', bot: '#dff6ff', h1: '#8fdc9a', h2: '#62c874', grass: '#58c85f', dirt: '#c98b5a', pebble: '#b87649', mtn: '#a9c8e8', far: '#a8dcb0' },
   { top: '#ff9a8b', bot: '#ffe0a8', h1: '#c9c978', h2: '#8fb560', grass: '#7fbf55', dirt: '#b9784f', pebble: '#a5663f', mtn: '#d9a6a0', far: '#d8d49a' },
@@ -983,7 +994,7 @@ function reset() {
   maxHearts = m.hearts;
   p = { py: 0, vy: 0, ground: true, jumps: 0, held: false, buf: 0, sq: 0, inv: 0, hearts: m.hearts, t: 0, blink: 0, blinkT: 2, dead: false, rot: 0, mag: 0, sh: false, dustT: 0, flip: 0, sqv: 0 };
   items = []; obs = []; parts = []; carrots = 0; speed = m.base; runT = 0; shake = 0; ending = 0; hintDone = false;
-  dist = 0; nextX = 14; lastPick = -9; pickIdx = 0; worldIdx = 0; lastMile = 0; musT = 0; musI = 0;
+  dist = 0; nextX = mode === 'easy' ? 24 : 14; lastPick = -9; pickIdx = 0; worldIdx = 0; lastMile = 0; musT = 0; musI = 0;
   buildHearts(); showHud(); updatePw(); drawFoodIcon();
 }
 function buildHearts() {
@@ -997,7 +1008,8 @@ function showHud() {
   [...heartsEl.children].forEach((h, i) => h.classList.toggle('lost', i >= p.hearts));
 }
 function spawnPattern(x) {
-  const r = Math.random();
+  let r = Math.random();
+  if (mode === 'easy' && dist < 60 && r >= 0.7) r = Math.random() * 0.7;
   const ob = (type, ox) => obs.push({ type, x: x + ox, w: type === 'rock' ? 1.3 : 1.5, h: type === 'rock' ? 1.1 : 1.0 });
   const bird = ox => obs.push({ type: 'bird', x: x + ox, y: 2.0, w: 1.4, h: 0.9 });
   const it = (k, ox, oy) => items.push({ k, x: x + ox, y: oy, ph: rand(0, 6) });
@@ -1034,14 +1046,14 @@ function banner(text, ms) {
 function doJump() {
   if (p.dead) return;
   if (p.ground) { p.vy = 13.5; p.ground = false; p.jumps = 1; p.sq = -0.35; p.sqv = 0; puff(px, gy, '#fff', 4); SFX.jump(); }
-  else if (p.jumps < 2) { p.vy = 12; p.jumps = 2; p.sq = -0.3; p.sqv = 0; p.flip = 0.001; sparkle(px, gy - (p.py + 0.5) * U, '#fff', 8); ring(px, gy - (p.py + 0.5) * U, '#fff', 110); SFX.jump2(); hintDone = true; hintEl.hidden = true; }
+  else if (p.jumps < 2) { p.vy = 12; p.jumps = 2; p.sq = -0.3; p.sqv = 0; p.flip = 0.001; sparkle(px, gy - (p.py + 0.5) * U, '#fff', 8); ring(px, gy - (p.py + 0.5) * U, '#fff', 110); SFX.jump2(); hintDone = true; hintEl.hidden = true; store.set('dj', 1); }
 }
 function press() { if (state !== 'play') return; p.held = true; p.buf = 0.12; }
 function release() { if (p) p.held = false; }
 function hit(o) {
   o.dead = true;
   if (p.sh) { p.sh = false; p.inv = 1.1; sparkle(px, gy - (p.py + 0.9) * U, '#4dc3ff', 18); SFX.shield(); flash = 0.5; updatePw(); return; }
-  p.hearts--; p.inv = 1.6; p.vy = 8; p.ground = false; p.sq = 0.3; p.sqv = 0; shake = 0.5; flash = 1;
+  p.hearts--; p.inv = mode === 'easy' ? 2.6 : 1.6; p.vy = 8; p.ground = false; p.sq = 0.3; p.sqv = 0; shake = 0.5; flash = 1;
   puff(px + 20, gy - 0.5 * U, '#d7d1e6', 8); sparkle(px + 10, gy - 0.9 * U, '#ffd23f', 6); SFX.hit(); duck(0.35, 320);
   showHud();
   if (p.hearts <= 0) { p.dead = true; p.vy = 10; ending = 1; p.held = false; shake = 0.9; }
@@ -1096,18 +1108,18 @@ function update(dt) {
   if (p.flip > 0) { p.flip += dt / 0.5; if (p.flip >= 1) p.flip = 0; }
   if (p.inv > 0) p.inv -= dt;
   p.blinkT -= dt; if (p.blinkT <= 0) { p.blink = 0.12; p.blinkT = rand(2, 4); } if (p.blink > 0) p.blink -= dt;
-  if (!hintDone) { hintT += dt; if (hintT > 1.2 && hintT < 9) hintEl.hidden = false; else if (hintT >= 9) { hintEl.hidden = true; hintDone = true; } }
+  if (!hintDone) { hintT += dt; const hLim = store.get('dj', '0') === '1' ? 6 : 24; if (hintT > 0.8 && hintT < hLim) hintEl.hidden = false; else if (hintT >= hLim) { hintEl.hidden = true; hintDone = true; } }
   // spawn
   const edge = dist + (W - px) / U + 3;
-  while (nextX < edge) { const w = spawnPattern(nextX); nextX += w + rand(m.gap[0], m.gap[1]) * M.dgap; }
+  while (nextX < edge) { const w = spawnPattern(nextX); nextX += w + rand(m.gap[0], m.gap[1]) * M.dgap * (mode === 'easy' ? (dist < 50 ? 2 : dist < 100 ? 1.4 : 1) : 1); }
   const left = dist - px / U - 3;
   obs = obs.filter(o => !o.dead && o.x > left); items = items.filter(k => !k.dead && k.x > left);
   // collide
   if (alive) {
     for (const o of obs) {
       const dx = Math.abs(o.x - dist);
-      if (o.type === 'bird') { if (p.inv <= 0 && dx < (0.45 + o.w / 2) * 0.8 && p.py + 1.5 > o.y && p.py < o.y + o.h) hit(o); }
-      else if (p.inv <= 0 && dx < (0.45 + o.w / 2) * 0.85 && p.py < o.h * 0.8) hit(o);
+      if (o.type === 'bird') { if (p.inv <= 0 && dx < (0.45 + o.w / 2) * 0.8 * (mode === 'easy' ? 0.85 : 1) && p.py + 1.5 > o.y && p.py < o.y + o.h) hit(o); }
+      else if (p.inv <= 0 && dx < (0.45 + o.w / 2) * 0.85 * (mode === 'easy' ? 0.82 : 1) && p.py < o.h * 0.8) hit(o);
     }
     for (const k of items) {
       const dx = k.x - dist, dy = k.y - (p.py + 0.8), r = k.k === 's' ? 1.3 : 0.95;
